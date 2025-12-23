@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // --- Artifacts (Products, Gallery) ---
+    match /artifacts/{artifactId} {
+      // Public read fetch for published items
+      allow read: if resource.data.status == 'published';
+      // No client-side writes allowed (Backend Admin SDK only)
+      allow write: if false;
+    }
+    
+    // --- Posts (Blog) ---
+    match /posts/{postId} {
+      allow read: if resource.data.status == 'published';
+      allow write: if false;
+    }
+    
+    // --- Tags ---
+    match /tags/{tagId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
